@@ -1,0 +1,12 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Consignes — leur contenu est copié dans Notion, non versionné
+CONSIGNES-*.md
+
+# Filets de sécurité (déjà couverts par api/.gitignore et web/.gitignore)
+**/node_modules/
+**/.env
+**/*.db
+**/*.db-journal

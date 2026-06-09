@@ -1,0 +1,61 @@
+// ═══════════════════════════════════════════════════════════════
+// Schéma Prisma — TuneLab (J1, après-midi)
+// ═══════════════════════════════════════════════════════════════
+// Ce fichier décrit la base de données : les tables, les colonnes,
+// les relations. Prisma le lit pour deux choses :
+//   1. générer le SQL (les migrations qui créent réellement les tables)
+//   2. générer le client JavaScript qu'on utilise dans les routes
+//      (`prisma.album.findMany()`, etc.)
+//
+// 💡 LE PONT AVEC CE MATIN
+//    Ce matin, vos albums et vos pistes vivaient dans des tableaux JS
+//    en mémoire. Problème : à chaque redémarrage du serveur, tout
+//    disparaissait. Ici, les MÊMES données sont décrites en base via
+//    Prisma → elles survivent au redémarrage. Vous n'avez pas à
+//    recoder le back, il vous est fourni : on se concentre cet
+//    après-midi sur la CONNEXION d'un front React à cette API.
+// ═══════════════════════════════════════════════════════════════
+
+datasource db {
+  // SQLite : une base "fichier" (un seul fichier dev.db), zéro serveur
+  // à installer. Parfait pour apprendre. En prod on mettrait PostgreSQL.
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Album — un album musical
+// ═══════════════════════════════════════════════════════════════
+model Album {
+  id        Int      @id @default(autoincrement())
+  title     String
+  artist    String
+  year      Int
+  createdAt DateTime @default(now())
+
+  // Relation 1-N : un album possède plusieurs pistes.
+  // Ce champ `tracks` n'est PAS une colonne en base — c'est une
+  // commodité Prisma pour récupérer les pistes liées via `include`.
+  tracks    Track[]
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Track — une piste, rattachée à un album
+// ═══════════════════════════════════════════════════════════════
+model Track {
+  id        Int      @id @default(autoincrement())
+  title     String
+  duration  Int // durée en secondes
+  createdAt DateTime @default(now())
+
+  // Côté "plusieurs" de la relation 1-N : chaque piste pointe vers
+  // son album via la clé étrangère `albumId`.
+  // `onDelete: Cascade` → si on supprime un album, ses pistes sont
+  // supprimées automatiquement (pas de pistes orphelines en base).
+  albumId   Int
+  album     Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+}

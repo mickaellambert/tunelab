@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════════════════
+   App.css — styles du composant App
+   ═══════════════════════════════════════════════════════════════ */
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.app h1 {
+  margin: 0 0 4px;
+  font-size: 40px;
+}
+
+.subtitle {
+  margin: 0 0 32px;
+  color: var(--text-muted);
+}
+
+.album-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.album-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.album-title {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.album-meta {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* États de chargement / erreur */
+.status {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  color: var(--text-muted);
+}
+
+.status--error {
+  color: #fca5a5;
+}

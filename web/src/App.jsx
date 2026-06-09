@@ -1,57 +1,43 @@
 // ═══════════════════════════════════════════════════════════════
-// App.jsx — CORRIGÉ — Le front React qui consomme l'API TuneLab
+// App.jsx — Atelier J2-1 : découper en composants
 // ═══════════════════════════════════════════════════════════════
-// Ce corrigé contient :
-//   • le CŒUR de l'atelier : charger les albums (fetch) et les afficher ;
-//   • le BONUS 1 (chargement / erreur), repéré par les marqueurs « 🎁 BONUS 1 ».
+// Depuis le J1, l'app a grandi : elle affiche maintenant les albums ET
+// leurs pistes (le back renvoie les pistes avec chaque album). Mais tout
+// est encore entassé. On a commencé le ménage en extrayant `AlbumCard`
+// (regarde components/AlbumCard.jsx, c'est ton MODÈLE). À toi d'extraire
+// les deux composants qui manquent.
 //
-// Si tu compares avec ton code : tout ce qui n'est pas marqué « 🎁 BONUS »
-// fait partie du cœur attendu. Les bonus 2 (pistes) et 3 (AbortController)
-// sont détaillés dans les consignes Notion, pas ici, pour garder ce fichier lisible.
+// 🔧 À TOI DE JOUER ICI : extraire `AlbumList` (voir plus bas).
+// 🔧 Et dans components/AlbumCard.jsx : extraire `TrackList`.
+//
+// ℹ️ Refactoring = on range le code SANS changer ce que l'utilisateur voit.
+//    L'écran doit rester identique à la fin.
 // ═══════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react';
+import AlbumCard from './components/AlbumCard';
 import './App.css';
 
-// Adresse de notre API. Le back tourne sur le port 4000, le front (cette
-// page) sur le port 5173 → deux origines différentes. C'est exactement
-// ce qui déclenche CORS côté serveur (cf. index.js du back).
 const API_URL = 'http://localhost:4000';
 
 export default function App() {
-  // `useState` crée une variable que React surveille : quand on la
-  // change (via sa fonction `setXxx`), React redessine l'écran tout seul.
-  const [albums, setAlbums] = useState([]);     // les données reçues de l'API
-  const [loading, setLoading] = useState(true); // 🎁 BONUS 1 — requête en cours ?
-  const [error, setError] = useState(null);     // 🎁 BONUS 1 — message si ça a planté
+  const [albums, setAlbums] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // `useEffect(..., [])` exécute le code UNE fois, juste après le premier
-  // affichage du composant. C'est l'endroit idiomatique pour un appel réseau.
-  // Le tableau de dépendances vide `[]` = "ne relance jamais".
   useEffect(() => {
     fetch(`${API_URL}/albums`)
       .then((response) => {
-        // 🎁 BONUS 1 — `fetch` ne lève PAS d'erreur sur un statut 404/500 :
-        // on le vérifie nous-mêmes. `response.ok` est vrai pour les 2xx.
         if (!response.ok) {
           throw new Error(`Le serveur a répondu ${response.status}`);
         }
-        return response.json(); // transforme le corps JSON en objet JS
+        return response.json();
       })
-      .then((data) => {
-        setAlbums(data); // on range les albums → React réaffiche
-      })
-      // 🎁 BONUS 1 — on attrape les pépins (serveur éteint, CORS, throw ci-dessus)
-      .catch((err) => {
-        setError(err.message);
-      })
-      // 🎁 BONUS 1 — dans tous les cas, le chargement est terminé
-      .finally(() => {
-        setLoading(false);
-      });
+      .then((data) => setAlbums(data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
-  // ─── 🎁 BONUS 1 — affichages conditionnels selon l'état ──────
   if (loading) {
     return <p className="status">Chargement des albums…</p>;
   }
@@ -60,25 +46,23 @@ export default function App() {
     return (
       <div className="status status--error">
         <p>Impossible de joindre l'API : {error}</p>
-        <p>Le serveur back est-il bien lancé sur {API_URL} ?</p>
       </div>
     );
   }
 
-  // ─── CŒUR — l'affichage de la liste ──────────────────────────
   return (
     <main className="app">
       <h1>🎧 TuneLab</h1>
 
+      {/* ─── 🔧 À TOI DE JOUER #1 — extraire `AlbumList` ─────────
+          Ce <ul> + le .map qui rend les <AlbumCard> ont leur place dans
+          un composant à eux. Crée `components/AlbumList.jsx` qui reçoit
+          `albums` en prop et fait ce rendu, puis remplace tout ce bloc
+          par : <AlbumList albums={albums} />.
+          → Inspire-toi de la façon dont AlbumCard reçoit sa prop. */}
       <ul className="album-list">
-        {/* On transforme chaque album en un élément de liste. La `key` aide
-            React à suivre chaque élément efficacement (toujours une valeur
-            unique et stable, ici l'id renvoyé par la base). */}
         {albums.map((album) => (
-          <li key={album.id} className="album-card">
-            <span className="album-title">{album.title}</span>
-            <span className="album-meta">{album.artist} · {album.year}</span>
-          </li>
+          <AlbumCard key={album.id} album={album} />
         ))}
       </ul>
     </main>

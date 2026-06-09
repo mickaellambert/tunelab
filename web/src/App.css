@@ -47,7 +47,13 @@
   font-size: 14px;
 }
 
-/* Pistes d'un album (bonus 2) */
+/* Pistes d'un album */
+.track-list {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+}
+
 .track {
   display: inline-block;
   margin: 6px 6px 0 0;

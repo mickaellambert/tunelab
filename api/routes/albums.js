@@ -31,8 +31,13 @@ const AlbumSchema = z.object({
 });
 
 // ─── GET /albums (liste) ───────────────────────────────────────
+// `include: { tracks: true }` → chaque album est renvoyé AVEC son tableau
+// de pistes. Le front reçoit donc tout en un seul appel (pas besoin d'un
+// second fetch par album).
 router.get('/', async (req, res) => {
-  const albums = await prisma.album.findMany();
+  const albums = await prisma.album.findMany({
+    include: { tracks: true },
+  });
   res.json(albums);
 });
 

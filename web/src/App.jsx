@@ -1,21 +1,14 @@
 // ═══════════════════════════════════════════════════════════════
-// App.jsx — Atelier J2-1 : découper en composants
+// App.jsx — CORRIGÉ — Atelier J2-1 : découper en composants
 // ═══════════════════════════════════════════════════════════════
-// Depuis le J1, l'app a grandi : elle affiche maintenant les albums ET
-// leurs pistes (le back renvoie les pistes avec chaque album). Mais tout
-// est encore entassé. On a commencé le ménage en extrayant `AlbumCard`
-// (regarde components/AlbumCard.jsx, c'est ton MODÈLE). À toi d'extraire
-// les deux composants qui manquent.
-//
-// 🔧 À TOI DE JOUER ICI : extraire `AlbumList` (voir plus bas).
-// 🔧 Et dans components/AlbumCard.jsx : extraire `TrackList`.
-//
-// ℹ️ Refactoring = on range le code SANS changer ce que l'utilisateur voit.
-//    L'écran doit rester identique à la fin.
+// Après refactoring, App ne s'occupe plus QUE de la donnée (fetch + état)
+// et délègue tout l'affichage à <AlbumList>. L'arbre de composants est :
+//   App → AlbumList → AlbumCard → TrackList
+// Chaque composant reçoit ses données par les props.
 // ═══════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react';
-import AlbumCard from './components/AlbumCard';
+import AlbumList from './components/AlbumList';
 import './App.css';
 
 const API_URL = 'http://localhost:4000';
@@ -53,18 +46,7 @@ export default function App() {
   return (
     <main className="app">
       <h1>🎧 TuneLab</h1>
-
-      {/* ─── 🔧 À TOI DE JOUER #1 — extraire `AlbumList` ─────────
-          Ce <ul> + le .map qui rend les <AlbumCard> ont leur place dans
-          un composant à eux. Crée `components/AlbumList.jsx` qui reçoit
-          `albums` en prop et fait ce rendu, puis remplace tout ce bloc
-          par : <AlbumList albums={albums} />.
-          → Inspire-toi de la façon dont AlbumCard reçoit sa prop. */}
-      <ul className="album-list">
-        {albums.map((album) => (
-          <AlbumCard key={album.id} album={album} />
-        ))}
-      </ul>
+      <AlbumList albums={albums} />
     </main>
   );
 }

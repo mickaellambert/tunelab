@@ -69,7 +69,6 @@ export default function App() {
   return (
     <main className="app">
       <h1>🎧 TuneLab</h1>
-      <p className="subtitle">{albums.length} albums chargés depuis l'API</p>
 
       <ul className="album-list">
         {/* On transforme chaque album en un élément de liste. La `key` aide

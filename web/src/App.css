@@ -47,6 +47,17 @@
   font-size: 14px;
 }
 
+/* Pistes d'un album (bonus 2) */
+.track {
+  display: inline-block;
+  margin: 6px 6px 0 0;
+  padding: 2px 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+}
+
 /* États de chargement / erreur */
 .status {
   max-width: 640px;

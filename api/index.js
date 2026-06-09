@@ -10,6 +10,15 @@ const app = express();
 
 const PORT = Number(process.env.PORT) || 4000;
 
+// Journal des requêtes : affiche dans CE terminal chaque appel reçu par l'API.
+// Très pratique pour voir le dialogue client → serveur en direct (et, pendant
+// l'atelier CORS, constater que le serveur reçoit bien la requête même quand le
+// navigateur en bloque la réponse).
+app.use((req, res, next) => {
+  console.log(`→ ${req.method} ${req.url}`);
+  next();
+});
+
 // ═══════════════════════════════════════════════════════════════
 // CORS — autoriser le front (autre origine) à appeler cette API
 // ═══════════════════════════════════════════════════════════════

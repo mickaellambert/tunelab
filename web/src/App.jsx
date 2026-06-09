@@ -1,15 +1,13 @@
 // ═══════════════════════════════════════════════════════════════
-// App.jsx — Le front React qui consomme l'API TuneLab
+// App.jsx — CORRIGÉ — Le front React qui consomme l'API TuneLab
 // ═══════════════════════════════════════════════════════════════
-// Objectif de l'atelier : prouver que le navigateur (le CLIENT) sait
-// aller chercher des données auprès de notre API Express (le SERVEUR)
-// et les afficher. C'est tout le principe de l'architecture
-// client-serveur, vu en vrai.
+// Ce corrigé contient :
+//   • le CŒUR de l'atelier : charger les albums (fetch) et les afficher ;
+//   • le BONUS 1 (chargement / erreur), repéré par les marqueurs « 🎁 BONUS 1 ».
 //
-// Le composant gère TROIS états possibles à l'écran :
-//   1. on est en train de charger     → "Chargement…"
-//   2. une erreur s'est produite       → message d'erreur
-//   3. les données sont arrivées       → la liste des albums
+// Si tu compares avec ton code : tout ce qui n'est pas marqué « 🎁 BONUS »
+// fait partie du cœur attendu. Les bonus 2 (pistes) et 3 (AbortController)
+// sont détaillés dans les consignes Notion, pas ici, pour garder ce fichier lisible.
 // ═══════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react';
@@ -21,22 +19,20 @@ import './App.css';
 const API_URL = 'http://localhost:4000';
 
 export default function App() {
-  // ─── Les "états" (state) du composant ────────────────────────
   // `useState` crée une variable que React surveille : quand on la
   // change (via sa fonction `setXxx`), React redessine l'écran tout seul.
   const [albums, setAlbums] = useState([]);     // les données reçues de l'API
-  const [loading, setLoading] = useState(true); // vrai tant que la requête est en cours
-  const [error, setError] = useState(null);     // un message si ça a planté
+  const [loading, setLoading] = useState(true); // 🎁 BONUS 1 — requête en cours ?
+  const [error, setError] = useState(null);     // 🎁 BONUS 1 — message si ça a planté
 
-  // ─── L'effet : aller chercher les données au chargement ──────
   // `useEffect(..., [])` exécute le code UNE fois, juste après le premier
-  // affichage du composant. C'est l'endroit idiomatique pour lancer un
-  // appel réseau. Le tableau de dépendances vide `[]` = "ne relance jamais".
+  // affichage du composant. C'est l'endroit idiomatique pour un appel réseau.
+  // Le tableau de dépendances vide `[]` = "ne relance jamais".
   useEffect(() => {
     fetch(`${API_URL}/albums`)
       .then((response) => {
-        // `fetch` ne lève PAS d'erreur sur un statut 404/500 : il faut le
-        // vérifier nous-mêmes. `response.ok` est vrai pour les statuts 2xx.
+        // 🎁 BONUS 1 — `fetch` ne lève PAS d'erreur sur un statut 404/500 :
+        // on le vérifie nous-mêmes. `response.ok` est vrai pour les 2xx.
         if (!response.ok) {
           throw new Error(`Le serveur a répondu ${response.status}`);
         }
@@ -45,17 +41,17 @@ export default function App() {
       .then((data) => {
         setAlbums(data); // on range les albums → React réaffiche
       })
+      // 🎁 BONUS 1 — on attrape les pépins (serveur éteint, CORS, throw ci-dessus)
       .catch((err) => {
-        // On arrive ici si le serveur est éteint, si CORS bloque, ou si on
-        // a jeté l'erreur ci-dessus.
         setError(err.message);
       })
+      // 🎁 BONUS 1 — dans tous les cas, le chargement est terminé
       .finally(() => {
-        setLoading(false); // dans tous les cas, on a fini de charger
+        setLoading(false);
       });
   }, []);
 
-  // ─── Rendu : on choisit quoi afficher selon l'état ───────────
+  // ─── 🎁 BONUS 1 — affichages conditionnels selon l'état ──────
   if (loading) {
     return <p className="status">Chargement des albums…</p>;
   }
@@ -69,6 +65,7 @@ export default function App() {
     );
   }
 
+  // ─── CŒUR — l'affichage de la liste ──────────────────────────
   return (
     <main className="app">
       <h1>🎧 TuneLab</h1>

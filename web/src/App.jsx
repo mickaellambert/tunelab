@@ -4,6 +4,11 @@
 // Suis les zones « 🔧 À TOI DE JOUER ». Le corrigé est sur la
 // branche j1/solution (à ne regarder qu'en dernier recours).
 // Les consignes pas à pas sont dans Notion (atelier J1).
+//
+// ℹ️ Au départ, ton éditeur (ESLint) va signaler `useState`, `useEffect`
+//    et `API_URL` comme « définis mais jamais utilisés ». C'est NORMAL :
+//    ils ne sont pas encore employés. Ces alertes disparaîtront au fur et
+//    à mesure que tu remplis les zones ci-dessous.
 // ═══════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react';

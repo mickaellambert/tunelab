@@ -14,6 +14,7 @@
 //    crée pas de doublons).
 // ═══════════════════════════════════════════════════════════════
 
+import bcrypt from 'bcrypt';
 import { prisma } from './client.js';
 
 async function main() {
@@ -22,6 +23,16 @@ async function main() {
   // avant les "parents".
   await prisma.track.deleteMany();
   await prisma.album.deleteMany();
+  await prisma.user.deleteMany();
+
+  // Un compte de démo pour tester l'auth. Le mot de passe `demo` est
+  // HACHÉ avant d'être stocké (jamais en clair).
+  await prisma.user.create({
+    data: {
+      email: 'demo@tunelab.fr',
+      password: await bcrypt.hash('demo', 10),
+    },
+  });
 
   const discovery = await prisma.album.create({
     data: {
@@ -68,7 +79,7 @@ async function main() {
     },
   });
 
-  console.log(`🌱 Seed terminé : 3 albums créés (dont "${discovery.title}" et "${rumours.title}").`);
+  console.log(`🌱 Seed terminé : 3 albums (dont "${discovery.title}", "${rumours.title}") + 1 user de démo (demo@tunelab.fr / demo).`);
 }
 
 main()

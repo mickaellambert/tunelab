@@ -3,6 +3,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 
+import authRouter from './routes/auth.js';
 import albumsRouter from './routes/albums.js';
 import tracksRouter from './routes/tracks.js';
 
@@ -54,8 +55,7 @@ app.get('/', (req, res) => {
 });
 
 // ─── Branchement des routeurs ──────────────────────────────────
-// Tout ce qui commence par /albums part dans routes/albums.js,
-// tout ce qui commence par /tracks part dans routes/tracks.js.
+app.use('/auth', authRouter);
 app.use('/albums', albumsRouter);
 app.use('/tracks', tracksRouter);
 

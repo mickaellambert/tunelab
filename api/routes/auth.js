@@ -72,15 +72,17 @@ router.post('/login', async (req, res) => {
   }
   const { email, password } = result.data;
 
-  // ─── 🔧 À TOI DE JOUER — la connexion (calque-toi sur register) ──
-  //   1. Trouve le user par son email (prisma.user.findUnique).
-  //   2. S'il n'existe pas → 401 « Identifiants invalides ».
-  //   3. Compare le mot de passe au hash : await bcrypt.compare(password, user.password).
-  //      ⚠️ JAMAIS `user.password === password` : en base c'est un HASH.
-  //      Si invalide → 401 (même message : on ne dit pas si c'est l'email
-  //      ou le mot de passe qui est faux).
-  //   4. Réponds { token: signTokenFor(user.id), user: toPublicUser(user) }.
-  res.status(501).json({ error: "Connexion pas encore implémentée" });
+  // 1. On cherche le user par email.
+  const user = await prisma.user.findUnique({ where: { email } });
+  // 2 & 3. User inconnu OU mot de passe faux → même réponse 401 (on ne révèle
+  // pas lequel des deux est en cause). bcrypt.compare re-hache `password` et
+  // le compare au hash stocké.
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ error: "Identifiants invalides" });
+  }
+
+  // 4. On émet un JWT et on renvoie l'utilisateur (sans le hash).
+  res.json({ token: signTokenFor(user.id), user: toPublicUser(user) });
 });
 
 export default router;

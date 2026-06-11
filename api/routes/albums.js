@@ -18,6 +18,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { prisma } from '../prisma/client.js';
+import { requireAuth } from '../middleware/authenticate.js';
 
 const router = express.Router();
 
@@ -69,18 +70,17 @@ router.get('/:id/tracks', async (req, res) => {
 });
 
 // ─── POST /albums (création) ───────────────────────────────────
-router.post('/', async (req, res) => {
+// Protégée par requireAuth : il faut un token valide. L'album créé
+// appartient à l'utilisateur connecté (req.user, posé par le middleware).
+router.post('/', requireAuth, async (req, res) => {
   const result = AlbumSchema.safeParse(req.body);
   if (!result.success) {
     return res.status(400).json({ error: result.error.issues[0].message });
   }
 
-  // La base gère l'id (autoincrement) et createdAt (now) toute seule.
-  // `include: { tracks: true }` → on renvoie l'album avec un tableau `tracks`
-  // (vide à la création). Comme ça, sa forme est IDENTIQUE à celle de
-  // GET /albums : le front peut l'ajouter à la liste sans cas particulier.
+  // On rattache l'album à son créateur via userId.
   const album = await prisma.album.create({
-    data: result.data,
+    data: { ...result.data, userId: req.user.id },
     include: { tracks: true },
   });
   res.status(201).json(album);
@@ -105,12 +105,21 @@ router.put('/:id', async (req, res) => {
 });
 
 // ─── DELETE /albums/:id (suppression) ──────────────────────────
-router.delete('/:id', async (req, res) => {
+// Protégée par requireAuth + vérification de POSSESSION : on ne peut
+// supprimer que SES propres albums.
+router.delete('/:id', requireAuth, async (req, res) => {
   const id = Number(req.params.id);
 
   const existing = await prisma.album.findUnique({ where: { id } });
   if (!existing) {
     return res.status(404).json({ error: 'Album non trouvé' });
+  }
+
+  // 401 (pas connecté) vs 403 (connecté MAIS pas le propriétaire) : deux
+  // choses différentes. Ici on est connecté (requireAuth) ; reste à
+  // vérifier que l'album est bien à nous.
+  if (existing.userId !== req.user.id) {
+    return res.status(403).json({ error: "Ce n'est pas ton album" });
   }
 
   // Grâce à `onDelete: Cascade` dans le schéma, les pistes de l'album

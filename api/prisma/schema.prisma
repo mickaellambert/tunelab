@@ -37,6 +37,8 @@ model User {
   email     String   @unique
   password  String
   createdAt DateTime @default(now())
+
+  albums    Album[] // les albums créés par cet utilisateur
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -48,6 +50,11 @@ model Album {
   artist    String
   year      Int
   createdAt DateTime @default(now())
+
+  // Propriétaire de l'album (J3, atelier 2). `userId` est la clé étrangère
+  // vers User. Obligatoire : un album appartient toujours à quelqu'un.
+  userId    Int
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Relation 1-N : un album possède plusieurs pistes.
   // Ce champ `tracks` n'est PAS une colonne en base — c'est une

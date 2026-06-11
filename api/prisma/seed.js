@@ -27,18 +27,20 @@ async function main() {
 
   // Un compte de démo pour tester l'auth. Le mot de passe `demo` est
   // HACHÉ avant d'être stocké (jamais en clair).
-  await prisma.user.create({
+  const demoUser = await prisma.user.create({
     data: {
       email: 'demo@tunelab.fr',
       password: await bcrypt.hash('demo', 10),
     },
   });
 
+  // Les albums seedés appartiennent au user de démo (J3 : possession).
   const discovery = await prisma.album.create({
     data: {
       title: 'Discovery',
       artist: 'Daft Punk',
       year: 2001,
+      userId: demoUser.id,
       tracks: {
         create: [
           { title: 'One More Time', duration: 320 },
@@ -54,6 +56,7 @@ async function main() {
       title: 'Rumours',
       artist: 'Fleetwood Mac',
       year: 1977,
+      userId: demoUser.id,
       tracks: {
         create: [
           { title: 'Dreams', duration: 257 },
@@ -69,6 +72,7 @@ async function main() {
       title: 'Random Access Memories',
       artist: 'Daft Punk',
       year: 2013,
+      userId: demoUser.id,
       tracks: {
         create: [
           { title: 'Get Lucky', duration: 369 },

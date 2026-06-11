@@ -1,40 +1,43 @@
 // ═══════════════════════════════════════════════════════════════
-// AddAlbumForm.jsx — formulaire de création d'album
+// AddAlbumForm.jsx — CORRIGÉ — formulaire de création d'album
 // ═══════════════════════════════════════════════════════════════
-// Le champ `title` ci-dessous est TON MODÈLE de « champ contrôlé » :
-//   • un state qui détient la valeur du champ (`title` / `setTitle`) ;
-//   • l'input affiche ce state (`value={title}`) et le met à jour à chaque
-//     frappe (`onChange={...setTitle(...)}`).
-// C'est ça, un champ contrôlé : React est la SEULE source de vérité de ce
-// qu'il y a dans l'input.
-//
-// À toi de répliquer ce pattern pour `artist` et `year`, puis d'écrire la
-// soumission.
+// Trois champs CONTRÔLÉS (chacun a son state). À la soumission, on POST
+// vers l'API, et au succès on PRÉVIENT le parent (`onAlbumCreated`).
 // ═══════════════════════════════════════════════════════════════
 
 import { useState } from 'react';
 
-export default function AddAlbumForm() {
+const API_URL = 'http://localhost:4000';
+
+export default function AddAlbumForm({ onAlbumCreated }) {
   const [title, setTitle] = useState('');
+  const [artist, setArtist] = useState('');
+  const [year, setYear] = useState('');
+  const [error, setError] = useState(null);
 
-  // ─── 🔧 À TOI DE JOUER #1 — répliquer pour `artist` et `year` ─────
-  //   Ajoute un state + un input contrôlé pour chacun, sur le modèle de
-  //   `title` (state ci-dessus, input dans le <form> plus bas).
-
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    // ─── 🔧 À TOI DE JOUER #2 — la soumission ────────────────────
-    //   1. récupère onAlbumCreated en prop (signature de la fonction).
-    //   2. construis le body : { title, artist, year: Number(year) }
-    //      ⚠️ un <input> renvoie une CHAÎNE. L'API attend `year` en NOMBRE.
-    //         → convertis avec Number(year).
-    //   3. fetch POST sur `http://localhost:4000/albums` :
-    //        method: 'POST',
-    //        headers: { 'Content-Type': 'application/json' },
-    //        body: JSON.stringify(...)
-    //   4. si la réponse n'est PAS ok → lis { error } et affiche-le
-    //      (prévois un state `error`).
-    //   5. sinon → onAlbumCreated(albumCréé), puis vide les champs.
+    setError(null);
+
+    const response = await fetch(`${API_URL}/albums`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // ⚠️ `year` vient d'un <input> : c'est une chaîne. L'API l'attend en
+      // nombre → on convertit avec Number(year).
+      body: JSON.stringify({ title, artist, year: Number(year) }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      setError(data.error); // message d'erreur renvoyé par le serveur (400)
+      return;
+    }
+
+    const album = await response.json();
+    onAlbumCreated(album); // on prévient le parent
+    setTitle('');
+    setArtist('');
+    setYear('');
   }
 
   return (
@@ -45,11 +48,22 @@ export default function AddAlbumForm() {
         value={title}
         onChange={(event) => setTitle(event.target.value)}
       />
-
-      {/* ─── 🔧 À TOI DE JOUER #1 — ajoute ici les champs `Artiste` et
-          `Année`, contrôlés exactement comme `Titre` ci-dessus. */}
+      <input
+        className="input"
+        placeholder="Artiste"
+        value={artist}
+        onChange={(event) => setArtist(event.target.value)}
+      />
+      <input
+        className="input"
+        placeholder="Année"
+        value={year}
+        onChange={(event) => setYear(event.target.value)}
+      />
 
       <button type="submit">Ajouter</button>
+
+      {error && <p className="form-error">{error}</p>}
     </form>
   );
 }

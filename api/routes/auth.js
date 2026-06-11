@@ -1,11 +1,8 @@
 // ═══════════════════════════════════════════════════════════════
-// routes/auth.js — Authentification (J3)
+// routes/auth.js — CORRIGÉ — Authentification (J3, atelier 1)
 // ═══════════════════════════════════════════════════════════════
-// Atelier 1 : POST /auth/register — créer un compte avec un mot de
-// passe HACHÉ (bcrypt), et ne JAMAIS renvoyer le hash au client.
-//
-// Le schéma de validation et le helper anti-fuite sont fournis. À toi
-// d'écrire le corps de la route (zone 🔧 À TOI DE JOUER).
+// POST /auth/register — créer un compte avec un mot de passe HACHÉ
+// (bcrypt), et ne JAMAIS renvoyer le hash au client.
 // ═══════════════════════════════════════════════════════════════
 
 import express from 'express';
@@ -35,15 +32,22 @@ router.post('/register', async (req, res) => {
   }
   const { email, password } = result.data;
 
-  // ─── 🔧 À TOI DE JOUER — l'inscription ───────────────────────
-  //   1. Vérifie qu'aucun user n'a déjà cet `email` (prisma.user.findUnique).
-  //      Si oui → res.status(409).json({ error: '...' }).
-  //   2. Hache le mot de passe : await bcrypt.hash(password, 10).
-  //   3. Crée le user : prisma.user.create({ data: { email, password: hash } }).
-  //   4. Réponds 201 avec toPublicUser(user) — ⚠️ JAMAIS le hash en clair.
-  //
-  // (Détail des étapes dans les consignes Notion.)
-  res.status(501).json({ error: "Inscription pas encore implémentée" });
+  // 1. Un compte existe-t-il déjà avec cet email ?
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    return res.status(409).json({ error: "Un compte existe déjà avec cet email" });
+  }
+
+  // 2. On hache le mot de passe (10 = coût de calcul, le sel est inclus).
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  // 3. On crée le user avec le HASH, jamais le mot de passe en clair.
+  const user = await prisma.user.create({
+    data: { email, password: passwordHash },
+  });
+
+  // 4. On répond 201, en retirant le hash de la réponse (toPublicUser).
+  res.status(201).json(toPublicUser(user));
 });
 
 export default router;

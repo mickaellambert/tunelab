@@ -76,7 +76,13 @@ router.post('/', async (req, res) => {
   }
 
   // La base gère l'id (autoincrement) et createdAt (now) toute seule.
-  const album = await prisma.album.create({ data: result.data });
+  // `include: { tracks: true }` → on renvoie l'album avec un tableau `tracks`
+  // (vide à la création). Comme ça, sa forme est IDENTIQUE à celle de
+  // GET /albums : le front peut l'ajouter à la liste sans cas particulier.
+  const album = await prisma.album.create({
+    data: result.data,
+    include: { tracks: true },
+  });
   res.status(201).json(album);
 });
 

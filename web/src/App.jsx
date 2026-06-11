@@ -1,13 +1,17 @@
 // ═══════════════════════════════════════════════════════════════
-// App.jsx — CORRIGÉ — Atelier J2-1 : découper en composants
+// App.jsx — Atelier J2-2 : ajouter un formulaire de création
 // ═══════════════════════════════════════════════════════════════
-// Après refactoring, App ne s'occupe plus QUE de la donnée (fetch + état)
-// et délègue tout l'affichage à <AlbumList>. L'arbre de composants est :
-//   App → AlbumList → AlbumCard → TrackList
-// Chaque composant reçoit ses données par les props.
+// On ajoute un <AddAlbumForm> au-dessus de la liste. Quand l'utilisateur
+// crée un album, il faut que la LISTE se mette à jour. Mais c'est `App`
+// qui détient la liste (`albums`), pas le formulaire. Le formulaire devra
+// donc PRÉVENIR `App` (c'est le « lifting state up »).
+//
+// 🔧 À TOI DE JOUER (côté parent) : zone #3, plus bas.
+// 🔧 Le reste du travail est dans components/AddAlbumForm.jsx.
 // ═══════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react';
+import AddAlbumForm from './components/AddAlbumForm';
 import AlbumList from './components/AlbumList';
 import './App.css';
 
@@ -31,6 +35,12 @@ export default function App() {
       .finally(() => setLoading(false));
   }, []);
 
+  // ─── 🔧 À TOI DE JOUER #3 — le « lifting state up » (côté parent) ──
+  //   Écris une fonction `handleAlbumCreated(album)` qui ajoute l'album
+  //   reçu à la liste : setAlbums([...albums, album]).
+  //   Puis passe-la au formulaire ci-dessous :
+  //     <AddAlbumForm onAlbumCreated={handleAlbumCreated} />
+
   if (loading) {
     return <p className="status">Chargement des albums…</p>;
   }
@@ -46,6 +56,7 @@ export default function App() {
   return (
     <main className="app">
       <h1>🎧 TuneLab</h1>
+      <AddAlbumForm />
       <AlbumList albums={albums} />
     </main>
   );

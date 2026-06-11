@@ -3,6 +3,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 
+import { authenticate } from './middleware/authenticate.js';
 import authRouter from './routes/auth.js';
 import albumsRouter from './routes/albums.js';
 import tracksRouter from './routes/tracks.js';
@@ -43,6 +44,11 @@ app.use(cors());
 // Permet à Express de lire le JSON reçu dans le body des requêtes
 // (sans ça, req.body serait `undefined` sur les POST/PUT).
 app.use(express.json());
+
+// Authentification : lit le token (s'il y en a un) et attache req.user.
+// Ne bloque rien tout seul — c'est `requireAuth` (sur les routes choisies)
+// qui exige un utilisateur connecté.
+app.use(authenticate);
 
 // ─── Route d'accueil ───────────────────────────────────────────
 // Un simple point d'entrée pour vérifier d'un coup d'œil que l'API
